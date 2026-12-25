@@ -114,7 +114,7 @@ form textarea{border:1px solid var(--mute);border-radius:8px;padding:10px 12px;b
 header{padding-top:calc(22px + env(safe-area-inset-top))}
 .note{padding-bottom:calc(30px + env(safe-area-inset-bottom))}#toast{bottom:calc(16px + env(safe-area-inset-bottom))}
 #inst{background:var(--ink);color:var(--bg);padding:14px 0 14px;padding-top:calc(14px + env(safe-area-inset-top))}#inst ol{margin:6px 0 0;padding-left:22px}#inst[hidden]{display:none}#inst:not([hidden])+header{padding-top:14px}
-button{touch-action:manipulation}.sv{display:grid;gap:14px}.warn{color:var(--red);font-weight:600}
+.steps{margin:0;padding-left:22px;display:grid;gap:10px}button{touch-action:manipulation}.sv{display:grid;gap:14px}.warn{color:var(--red);font-weight:600}
 @media(max-width:599px){#tabs{position:fixed;top:auto;bottom:0;left:0;right:0;margin:0;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}#tabs .wrap{border:0;gap:0}#tabs button{flex:1;min-height:54px;border:0}#tabs [aria-current]{color:var(--red)}body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}#toast{bottom:calc(68px + env(safe-area-inset-bottom))!important}}
 </style></head><body>
 <section id="inst" hidden><div class="wrap"><b>Cài app vào iPhone trước khi nhập việc</b><ol><li>Mở trang này bằng Safari, bấm nút Chia sẻ (ô vuông có mũi tên lên).</li><li>Chọn “Thêm vào MH chính”, rồi bấm Thêm.</li><li>Mở “Lịch việc” từ màn hình chính và nhập việc ở đó.</li></ol></div></section>
@@ -122,16 +122,25 @@ button{touch-action:manipulation}.sv{display:grid;gap:14px}.warn{color:var(--red
 <nav id="tabs" aria-label="Mục chính"><div class="wrap"><button data-a="tab" data-v="nay">Hôm nay</button><button data-a="tab" data-v="lich">Lịch</button><button data-a="tab" data-v="tk">Thống kê</button></div></nav>
 <div class="wrap"><form id="qa"><input id="qi" maxlength="160" autocomplete="off" enterkeyhint="done" placeholder="Họp khách 14h mai" aria-label="Thêm việc nhanh"><button class="btn main">Thêm</button></form><p id="qp" aria-live="polite"></p>
 <input id="q" type="search" placeholder="Tìm việc" aria-label="Tìm việc"><main id="main"></main></div>
-<p class="wrap note" id="ft">Việc chỉ lưu trong điện thoại này, không gửi đi đâu. Xóa app là mất việc, nên hãy sao lưu đều. App chỉ nhắc khi đang mở. Phiên bản 5.<br><button class="btn" style="margin-top:12px" data-a="backup">Sao lưu và khôi phục</button></p>
+<p class="wrap note" id="ft">Việc chỉ lưu trong điện thoại này, không gửi đi đâu. Xóa app là mất việc, nên hãy sao lưu đều. Muốn được nhắc ở màn hình khóa, dùng nút Đặt nhắc. Phiên bản 6.<br><button class="btn" style="margin-top:12px" data-a="backup">Sao lưu và khôi phục</button> <button class="btn" style="margin-top:12px" data-a="huong">Cách bật Đặt nhắc</button></p>
 <dialog id="dlg" aria-labelledby="dt"><form id="tf"><h2 id="dt"></h2>
 <label>Tên việc<input id="f-name" required maxlength="120" autocomplete="off"></label>
 <label>Nội dung (có thể bỏ trống)<textarea id="f-note" rows="3" maxlength="3000" placeholder="Chi tiết việc cần làm, kết quả…"></textarea></label>
 <div class="pair"><label>Ngày<input id="f-date" type="date" required></label><label>Giờ (có thể bỏ trống)<input id="f-time" type="time"></label></div>
 <div class="pair"><label>Mức ưu tiên<select id="f-pri"><option value="1">Cao</option><option value="2">Trung bình</option><option value="3">Thấp</option></select></label><label>Nhóm<select id="f-group"></select></label></div>
+<button type="button" class="btn" id="f-nhac" data-a="nhacf">Lưu và đặt nhắc</button>
 <div class="act"><button type="button" class="btn del" id="f-del" data-a="del">Xóa</button><button type="button" class="btn" data-a="close">Hủy</button><button class="btn main">Lưu việc</button></div></form></dialog>
 <dialog id="gdlg" aria-labelledby="gt"><form id="gf"><h2 id="gt">Sửa nhóm công việc</h2><div id="gl" style="display:grid;gap:8px"></div>
 <label>Thêm nhóm mới<input id="g-new" maxlength="30" placeholder="Ví dụ: Học tập"></label><p class="key">Xóa nhóm không xóa việc: việc sẽ chuyển sang nhóm đầu tiên còn lại.</p>
 <div class="act"><button type="button" class="btn" data-a="close">Hủy</button><button class="btn main">Lưu nhóm</button></div></form></dialog>
+<dialog id="ndlg" aria-labelledby="nt"><div class="sv"><h2 id="nt">Bật Đặt nhắc</h2><p>Chỉ làm một lần. Sau đó iPhone sẽ nhắc ở màn hình khóa, kể cả khi app đang đóng.</p>
+<ol class="steps"><li>Mở app <b>Phím tắt</b> (Shortcuts), bấm dấu <b>+</b>.</li>
+<li>Bấm vào tên ở đầu màn hình, đổi tên thành <b>LichViec</b>, viết liền không dấu.<br><button class="lnk" data-a="chep">Chép tên</button></li>
+<li>Tìm chữ <b>ngày</b>, thêm lệnh lấy ngày từ đầu vào (tiếng Anh: Get Dates from Input). Bấm ô trống của lệnh, chọn <b>Đầu vào phím tắt</b> (Shortcut Input).</li>
+<li>Tìm chữ <b>lời nhắc</b>, thêm lệnh thêm lời nhắc mới (Add New Reminder). Ô tên lời nhắc: chọn <b>Đầu vào phím tắt</b>. Mở rộng lệnh, bật nhắc theo giờ, ô giờ: chọn biến <b>Ngày</b> (Dates) của lệnh trên.</li>
+<li>Bấm <b>Xong</b>, quay lại đây và gửi thử.</li></ol>
+<button class="btn main" data-a="thu">Gửi thử, nhắc sau 2 phút</button><p class="key">iPhone có thể hỏi quyền dùng Lời nhắc, chọn Cho phép. Khóa máy và chờ 2 phút.</p>
+<button class="btn" data-a="duoc">Đã nhận được, bật Đặt nhắc</button><div class="act"><button class="btn" data-a="close">Đóng</button></div></div></dialog>
 <dialog id="bdlg" aria-labelledby="bt"><div class="sv"><h2 id="bt">Sao lưu và khôi phục</h2><p id="b-info"></p>
 <button class="btn main" data-a="export">Sao lưu ra file</button><p class="key">Trong bảng Chia sẻ, chọn “Lưu vào Tệp” để cất vào iCloud Drive, hoặc gửi cho chính mình.</p>
 <label>Khôi phục từ file<input id="b-file" type="file" style="padding:8px;font-size:16px"></label>
@@ -152,7 +161,14 @@ const late=x=>{if(x.done)return false;const T=today(),n=new Date();return x.date
 const st=x=>x.done?['Đã xong','--mute']:late(x)?['Quá hạn','--p1']:x.date<=plus(today(),7)?['Sắp đến hạn','--p2']:['Cần làm','--mute'];
 const gc=g=>COL[(S.groups.find(x=>x.id===g)?.c||0)%COL.length],gn=g=>S.groups.find(x=>x.id===g)?.n||'';
 const vis=()=>S.t.filter(x=>!S.off.includes(x.g)),sort=a=>a.sort((x,y)=>x.done-y.done||x.date.localeCompare(y.date)||x.pri-y.pri||(x.time||'99').localeCompare(y.time||'99'));
-const li=(x,date,h)=>{const s=st(x),l=late(x);return`<li class="${x.done?'done':''}" style="--c:var(--p${x.pri});--g:${gc(x.g)}"><button class="ck" role="checkbox" aria-checked="${x.done}" aria-label="Đã xong: ${esc(x.name)}" data-a="tick" data-v="${esc(x.id)}"><i></i></button><button class="t" data-a="edit" data-v="${esc(x.id)}"><b>${esc(x.name)}</b>${x.note?`<i class="nt">${esc(x.note)}</i>`:''}<span>${date?`<span>${vn(x.date)}${x.date.slice(0,4)!==today().slice(0,4)?'/'+x.date.slice(0,4):''}</span>`:''}${x.time?`<span>${x.time}</span>`:''}${h&&!l?'':`<em style="color:var(${s[1]})">${s[0]}</em>`}${x.pri===1&&!x.done?'<em style="color:var(--p1)">Ưu tiên cao</em>':''}<span style="display:block"><i class="dot"></i>${esc(gn(x.g))}</span></span></button>${h?`<button class="mv" data-a="mai" data-v="${esc(x.id)}" aria-label="Dời sang mai: ${esc(x.name)}">Dời</button>`:''}</li>`};
+// ---- đặt nhắc qua Phím tắt > Lời nhắc của iPhone ----
+const at=x=>x.date+' '+(x.time||'08:00'),can=x=>{const d=D(x.date),[h,m]=at(x).slice(11).split(':');d.setHours(+h,+m);return!x.done&&d>new Date()};
+let cho=null;const daBat=()=>{try{return localStorage.getItem('lv-phimtat')==='1'}catch{return false}};
+const gui=t=>{const a=document.createElement('a');a.href='shortcuts://run-shortcut?name=LichViec&input=text&text='+encodeURIComponent(t);a.click()};
+function nhac(x){if(!can(x)){toast('Giờ nhắc đã qua. Đổi ngày giờ rồi đặt lại nhé.');return}
+ if(!daBat()){cho=x;$('ndlg').showModal();return}
+ gui(`${x.name} (${at(x)})`);save('tasks/'+x.id,r=>r.update({nhac:at(x)}));toast(`Đã gửi sang Lời nhắc: ${lb(x.date).toLowerCase()} lúc ${at(x).slice(11)}`)}
+const li=(x,date,h)=>{const s=st(x),l=late(x);return`<li class="${x.done?'done':''}" style="--c:var(--p${x.pri});--g:${gc(x.g)}"><button class="ck" role="checkbox" aria-checked="${x.done}" aria-label="Đã xong: ${esc(x.name)}" data-a="tick" data-v="${esc(x.id)}"><i></i></button><button class="t" data-a="edit" data-v="${esc(x.id)}"><b>${esc(x.name)}</b>${x.note?`<i class="nt">${esc(x.note)}</i>`:''}<span>${date?`<span>${vn(x.date)}${x.date.slice(0,4)!==today().slice(0,4)?'/'+x.date.slice(0,4):''}</span>`:''}${x.time?`<span>${x.time}</span>`:''}${h&&!l?'':`<em style="color:var(${s[1]})">${s[0]}</em>`}${x.pri===1&&!x.done?'<em style="color:var(--p1)">Ưu tiên cao</em>':''}${x.nhac&&!x.done?`<span>${x.nhac===at(x)?'Đã đặt nhắc':'Đã đổi giờ, cần đặt nhắc lại'}</span>`:''}<span style="display:block"><i class="dot"></i>${esc(gn(x.g))}</span></span></button>${h?`<button class="mv" data-a="mai" data-v="${esc(x.id)}" aria-label="Dời sang mai: ${esc(x.name)}">Dời</button>`:''}</li>`};
 const ul=(a,date,none)=>a.length?`<ul class="list">${a.map(x=>li(x,date)).join('')}</ul>`:`<p class="empty">${none}</p>`;
 const seg=(o,v,a)=>`<div class="seg">${o.map(([k,n])=>`<button data-a="${a}" data-v="${k}" aria-pressed="${k===v}">${n}</button>`).join('')}</div>`;
 const by=()=>{const m={};sort(vis()).forEach(x=>(m[x.date]??=[]).push(x));return m};
@@ -188,7 +204,7 @@ function home(){const T=today(),h=new Date().getHours(),un=S.t.filter(x=>!x.done
   if(h>=17&&f)m.push('Việc nào không kịp thì dời sang mai.')}
  const g={};sn.forEach(x=>(g[x.date]??=[]).push(x));
  return`<section class="say"><h1>${h<11?'Chào buổi sáng':h<14?'Chào buổi trưa':h<18?'Chào buổi chiều':'Chào buổi tối'}</h1><p>${esc(m.join(' '))}</p></section>`+
- (f?`<section class="foc"><p class="why" style="color:var(${late(f)||near(f)?'--red':'--mute'})">Làm trước: ${why(f).toLowerCase()}</p><h2><button data-a="edit" data-v="${esc(f.id)}">${esc(f.name)}</button></h2>${f.note?`<i class="nt">${esc(f.note)}</i>`:''}<div class="act"><button class="btn main" data-a="tick" data-v="${esc(f.id)}">Xong</button><button class="btn" data-a="mai" data-v="${esc(f.id)}">Dời sang mai</button></div></section>`:'')+
+ (f?`<section class="foc"><p class="why" style="color:var(${late(f)||near(f)?'--red':'--mute'})">Làm trước: ${why(f).toLowerCase()}</p><h2><button data-a="edit" data-v="${esc(f.id)}">${esc(f.name)}</button></h2>${f.note?`<i class="nt">${esc(f.note)}</i>`:''}<div class="act"><button class="btn main" data-a="tick" data-v="${esc(f.id)}">Xong</button><button class="btn" data-a="mai" data-v="${esc(f.id)}">Dời sang mai</button>${can(f)&&f.nhac!==at(f)?`<button class="btn" data-a="nhac" data-v="${esc(f.id)}">Đặt nhắc</button>`:''}</div></section>`:'')+
  (q.length?`<section class="sec"><h2>Tiếp theo</h2><ul class="list">${q.map(x=>li(x,x.date<T,1)).join('')}</ul></section>`:'')+
  (ov.length>1?`<p class="sec"><button class="lnk" data-a="gom">Chuyển cả ${ov.length} việc quá hạn sang hôm nay</button></p>`:'')+
  (sn.length?`<section class="sec"><h2>7 ngày tới</h2>${Object.keys(g).map(k=>`<h3>${lb(k)}</h3><ul class="list">${g[k].map(x=>li(x,0).replace(/<em style="color:var\(--(p2|mute)\)">[^<]*<\/em>/,'')).join('')}</ul>`).join('')}</section>`:'')+
@@ -233,7 +249,7 @@ function save(path,fn){pend++;stt();clearTimeout(slow);slow=setTimeout(()=>{if(p
  const run=()=>fn(db.doc(path)).catch(e=>{if(e?.code!=='unavailable')throw e;return wait(500+Math.random()*1000).then(()=>fn(db.doc(path)))});
  const p=(chain[path]||Promise.resolve()).then(run);chain[path]=p.catch(()=>{});
  return p.catch(e=>{const c=e?.code;if(c==='quota_exceeded')toast('Bộ nhớ đã đầy, hãy xóa bớt việc cũ.',null,'',1);else if(c==='invalid_argument')toast('Không lưu được, có thể việc này đã bị xóa.',null,'',1);else toast('Chưa lưu được thay đổi vừa rồi.',()=>save(path,fn),'Thử lại',1)}).finally(()=>{pend--;stt()})}
-const task=(id,d)=>({id,name:String(d.name??''),note:String(d.note??''),date:String(d.date),time:/^\d\d:\d\d$/.test(d.time)?d.time:'',pri:[1,2,3].includes(d.pri)?d.pri:2,g:String(d.g??''),done:d.done===true});
+const task=(id,d)=>({id,name:String(d.name??''),note:String(d.note??''),date:String(d.date),time:/^\d\d:\d\d$/.test(d.time)?d.time:'',pri:[1,2,3].includes(d.pri)?d.pri:2,g:String(d.g??''),done:d.done===true,nhac:String(d.nhac??'')});
 const body=({id,...d})=>d;
 function build(){S.t=raw.t.map(x=>({...x,g:S.groups.some(g=>g.id===x.g)?x.g:S.groups[0].id}));S.off=S.off.filter(o=>S.groups.some(g=>g.id===o));draw()}
 function live(){if(fr.t&&fr.g){clearTimeout(live.tm);const l=localStorage.getItem('lv-saoluu');note=S.t.length&&(!l||Date.now()-new Date(l)>30*864e5)?(l?'Đã hơn 30 ngày chưa sao lưu':'Chưa sao lưu lần nào'):offl?'Dùng được không cần mạng':'Lưu trong máy';if(!live.on){live.on=1;draw();beat()}stt()}}
@@ -272,8 +288,9 @@ const ok=()=>{if(db&&fr.t&&fr.g)return true;toast('Chưa kết nối được d�
 // giờ trôi: việc tự chuyển sang quá hạn, sang ngày mới thì lịch theo ngày mới
 const told=new Set;let day=today();const beat=()=>{const n=today();if(n!==day){if(S.cur===day)S.cur=n;day=n}if(mark()!==sig)draw();
  const x=S.t.find(x=>near(x)&&left(x)<=10&&!told.has(x.id+x.date+x.time));if(x&&!document.hidden){told.add(x.id+x.date+x.time);toast((left(x)?`Còn ${left(x)} phút nữa: `:'Đến giờ: ')+x.name,()=>{},'Đã rõ',1)}};
+let sauLuu=0;
 function open(x){edit=x?.id||null;$('dt').textContent=x?'Sửa việc':'Thêm việc';$('f-group').innerHTML=S.groups.map(g=>`<option value="${esc(g.id)}">${esc(g.n)}</option>`).join('');
- $('f-name').value=x?.name||'';$('f-note').value=x?.note||'';$('f-date').value=x?.date||S.cur;$('f-time').value=x?.time||'';$('f-pri').value=x?.pri||2;$('f-group').value=x?.g||S.groups[0].id;$('f-del').hidden=!x;$('dlg').showModal();if(!x)$('f-name').focus()}
+ $('f-name').value=x?.name||'';$('f-note').value=x?.note||'';$('f-date').value=x?.date||S.cur;$('f-time').value=x?.time||'';$('f-pri').value=x?.pri||2;$('f-group').value=x?.g||S.groups[0].id;$('f-del').hidden=!x;$('f-nhac').hidden=!!x?.done;$('dlg').showModal();if(!x)$('f-name').focus()}
 const gline=g=>`<div class="gline"><input id="g-${esc(g.id)}" data-g="${esc(g.id)}" value="${esc(g.n)}" required maxlength="30" aria-label="Tên nhóm"><button type="button" class="btn" data-a="gdel" aria-label="Xóa nhóm ${esc(g.n)}">Xóa</button></div>`;
 const A={tab:v=>{S.tab=v;if(v==='tk')S.cur=today();S.more=false;scrollTo(0,0)},dn:()=>S.dn=!S.dn,
  mai:v=>{const x=S.t.find(x=>x.id===v);if(x)toast('Đã dời sang mai: '+x.name,move([x],()=>({date:plus(today(),1)})))},
@@ -282,20 +299,25 @@ const A={tab:v=>{S.tab=v;if(v==='tk')S.cur=today();S.more=false;scrollTo(0,0)},d
  go:v=>{const e=eff(),n=+v,d=D(S.cur);if(e==='ngay')S.cur=plus(S.cur,n);else if(e==='tuan')S.cur=plus(S.cur,7*n);else{const m=d.getMonth()+(e==='nam'?12:1)*n,l=new Date(d.getFullYear(),m+1,0).getDate();S.cur=K(new Date(d.getFullYear(),m,Math.min(d.getDate(),l)))}},
  grp:v=>{S.off=S.off.includes(v)?S.off.filter(x=>x!==v):[...S.off,v]},
  tick:v=>{const x=S.t.find(x=>x.id===v);if(!x)return;const d=!x.done,w=done=>save('tasks/'+v,r=>r.update({done}));w(d);toast(d?'Đã xong: '+x.name:'Chuyển lại thành chưa xong',()=>w(!d))},
- add:()=>open(),edit:v=>open(S.t.find(x=>x.id===v)),close:()=>{$('dlg').close();$('gdlg').close();$('bdlg').close()},
+ add:()=>open(),edit:v=>open(S.t.find(x=>x.id===v)),close:()=>{$('dlg').close();$('gdlg').close();$('bdlg').close();$('ndlg').close();cho=null},
+ nhac:v=>{const x=S.t.find(x=>x.id===v);if(x)nhac(x)},
+ nhacf:()=>{if(!$('tf').reportValidity())return;sauLuu=1;$('tf').requestSubmit();sauLuu=0},
+ huong:()=>{cho=null;$('ndlg').showModal()},chep:()=>{navigator.clipboard?.writeText('LichViec').then(()=>toast('Đã chép LichViec'),()=>toast('Chưa chép được, gõ tay LichViec nhé.'))},
+ thu:()=>{const d=new Date(Date.now()+12e4);gui(`Thử Lịch việc (${K(d)} ${p2(d.getHours())}:${p2(d.getMinutes())})`)},
+ duoc:()=>{try{localStorage.setItem('lv-phimtat','1')}catch{}const x=cho;$('ndlg').close();cho=null;if(x)nhac(x);else toast('Đã bật Đặt nhắc')},
  backup:()=>{file=null;$('b-file').value='';$('b-ask').hidden=true;binfo();$('bdlg').showModal()},export:()=>{out()},
  restore:()=>{if(!file)return;try{const old=db.load(file);$('bdlg').close();toast('Đã khôi phục '+file.tasks.length+' việc',()=>db.load(old))}catch{toast('Không đủ chỗ trống để khôi phục.')}file=null},
  del:()=>{const x=raw.t.find(x=>x.id===edit);$('dlg').close();if(!x)return;save('tasks/'+x.id,r=>r.delete());toast('Đã xóa: '+x.name,()=>save('tasks/'+x.id,r=>r.set(body(x))))},
  undo:()=>{const u=undo;undo=null;$('toast').hidden=true;u?.()},
  groups:()=>{$('gl').innerHTML=S.groups.map(gline).join('');$('g-new').value='';$('gdlg').showModal()},
  gdel:(v,b)=>{if($('gl').children.length>1)b.parentNode.remove()}};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(['add','edit','tick','del','groups','mai','gom'].includes(a)&&!ok())return;if(['tab','view','day','month','today'].includes(a))$('q').value='';A[a](b.dataset.v,b);if(!['add','edit','close','groups','gdel','backup','export','restore'].includes(a))draw();if(a==='see')$('xem')?.scrollIntoView({block:'start'});if(a==='pick')$('below')?.scrollIntoView({block:'nearest'})});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(['add','edit','tick','del','groups','mai','gom','nhac','nhacf'].includes(a)&&!ok())return;if(['tab','view','day','month','today'].includes(a))$('q').value='';A[a](b.dataset.v,b);if(!['add','edit','close','groups','gdel','backup','export','restore'].includes(a))draw();if(a==='see')$('xem')?.scrollIntoView({block:'start'});if(a==='pick')$('below')?.scrollIntoView({block:'nearest'})});
 $('q').addEventListener('input',draw);
 $('qi').addEventListener('input',hint);
 $('qa').addEventListener('submit',e=>{e.preventDefault();if(!ok())return;const t=$('qi').value.trim();if(!t){open();return}const v=parse(t),id=db.collection('tasks').doc().id;let g=S.groups[0].id;try{const l=localStorage.getItem('lv-nhom');if(S.groups.some(x=>x.id===l))g=l}catch{}
- save('tasks/'+id,r=>r.set({...v,note:'',g,done:false}));if(S.tab==='lich')S.cur=v.date;$('qi').value='';hint();draw();toast('Đã ghi '+brief(v),()=>{const x=S.t.find(x=>x.id===id);if(x)open(x)},'Sửa')});
+ save('tasks/'+id,r=>r.set({...v,note:'',g,done:false}));if(S.tab==='lich')S.cur=v.date;$('qi').value='';hint();draw();const x0={...v,id,done:false};if(v.time&&can(x0))toast('Đã ghi '+brief(v),()=>nhac(x0),'Đặt nhắc');else toast('Đã ghi '+brief(v),()=>{const x=S.t.find(x=>x.id===id);if(x)open(x)},'Sửa')});
 $('tf').addEventListener('submit',e=>{e.preventDefault();if(!ok())return;const name=$('f-name').value.trim();if(!name){$('f-name').value='';$('f-name').reportValidity();return}
- const v={name,note:$('f-note').value.trim(),date:$('f-date').value,time:$('f-time').value,pri:+$('f-pri').value,g:$('f-group').value};if(edit){const o=raw.t.find(x=>x.id===edit)||{},c=Object.fromEntries(Object.entries(v).filter(([k,z])=>o[k]!==z));if(Object.keys(c).length)save('tasks/'+edit,r=>r.update(c))}else{save('tasks/'+db.collection('tasks').doc().id,r=>r.set({...v,done:false}));S.cur=v.date}S.off=S.off.filter(g=>g!==v.g);try{localStorage.setItem('lv-nhom',v.g)}catch{}$('dlg').close();draw()});
+ const v={name,note:$('f-note').value.trim(),date:$('f-date').value,time:$('f-time').value,pri:+$('f-pri').value,g:$('f-group').value};if(edit){const o=raw.t.find(x=>x.id===edit)||{},c=Object.fromEntries(Object.entries(v).filter(([k,z])=>o[k]!==z));if(Object.keys(c).length)save('tasks/'+edit,r=>r.update(c))}else{edit=db.collection('tasks').doc().id;const id=edit;save('tasks/'+id,r=>r.set({...v,done:false}));S.cur=v.date;if(!sauLuu&&v.time&&can(v))toast('Đã ghi '+brief(v),()=>nhac({...v,id}),'Đặt nhắc')}const x1={...v,id:edit};S.off=S.off.filter(g=>g!==v.g);try{localStorage.setItem('lv-nhom',v.g)}catch{}$('dlg').close();draw();if(sauLuu)nhac(x1)});
 $('gf').addEventListener('submit',e=>{e.preventDefault();if(!ok())return;const g=[...$('gl').querySelectorAll('input')].map(i=>{const o=S.groups.find(x=>x.id===i.dataset.g);return{id:i.dataset.g,n:i.value.trim()||o?.n||'Nhóm',c:o?.c||0}}),n=$('g-new').value.trim();
  if(n){let c=0;while(g.some(x=>x.c===c))c++;g.push({id:db.collection('settings').doc().id,n,c})}
  save('settings/groups',r=>r.set({list:g}));$('gdlg').close();draw()});
