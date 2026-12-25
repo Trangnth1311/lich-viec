@@ -144,7 +144,7 @@ const PN={1:'Cao',2:'Trung bình',3:'Thấp'},COL=['light-dark(#7a3fb0,#c394f0)'
 const vn=k=>{const d=D(k);return d.getDate()+'/'+(d.getMonth()+1)},cls=k=>({0:'sun',6:'sat'}[D(k).getDay()]||'');
 let S,edit=null,undo=null,tm;
 const DEF=[{id:'congty',n:'Công ty',c:0},{id:'canhan',n:'Cá nhân',c:1},{id:'giadinh',n:'Gia đình',c:2}];
-const fresh=()=>({t:[],groups:DEF,cur:today(),view:'thang',off:[],rem:'over',per:'thang'});
+const fresh=()=>({t:[],groups:DEF,cur:today(),view:'thang',off:[],rem:'over',per:'thang',st:'all',more:false});
 const late=x=>{if(x.done)return false;const T=today(),n=new Date();return x.date<T||x.date===T&&x.time&&x.time<p2(n.getHours())+':'+p2(n.getMinutes())};
 const st=x=>x.done?['Đã xong','--mute']:late(x)?['Quá hạn','--p1']:x.date<=plus(today(),3)?['Sắp đến hạn','--p2']:['Cần làm','--mute'];
 const gc=g=>COL[(S.groups.find(x=>x.id===g)?.c||0)%COL.length],gn=g=>S.groups.find(x=>x.id===g)?.n||'';
@@ -164,7 +164,9 @@ const V={
   const bk=S.per==='nam'?[...Array(12)].map((_,i)=>[i+1,x=>+x.date.slice(5,7)===i+1]):S.per==='tuan'?WS.map((w,i)=>[w,x=>x.date===plus(a,i)]):[...Array(Math.ceil(D(b).getDate()/7))].map((_,i)=>[`${i*7+1}–${Math.min(i*7+7,D(b).getDate())}`,x=>Math.ceil(+x.date.slice(8)/7)===i+1]);
   const z=bk.map(([n,f])=>{const q=r.filter(f);return[n,q.length,q.filter(x=>x.done).length]}),mx=Math.max(1,...z.map(q=>q[1]));
   const rows=(o)=>o.map(([n,c,f])=>{const q=r.filter(f),e=q.filter(x=>x.done).length;return`<div class="row"><span>${esc(n)}</span><u><i style="--g:${c};width:${q.length?e/q.length*100:0}%"></i></u><span>${e}/${q.length}</span></div>`}).join('');
-  return seg([['tuan','Tuần'],['thang','Tháng'],['nam','Năm']],S.per,'per')+`<div class="fig">${[[r.length?Math.round(dn/r.length*100)+'%':'–','Tỷ lệ hoàn thành'],[dn,'Đã xong'],[r.length-dn,'Chưa xong'],[lt,'Trong đó quá hạn']].map(([n,l],i)=>`<div><b class="${i===3&&n?'sun':''}">${n}</b><span>${l}</span></div>`).join('')}</div><h2>Số việc theo ${{tuan:'ngày',thang:'khoảng ngày',nam:'tháng'}[S.per]}</h2><p class="key">Phần đỏ là đã xong, phần xám là chưa xong.</p><div class="cols">${z.map(([n,q,e])=>`<div>${q||''}<i style="height:${(q-e)/mx*72}%"></i><i class="f" style="height:${e/mx*72}%"></i>${n}</div>`).join('')}</div><div class="two"><section><h2>Hoàn thành theo nhóm</h2>${rows(S.groups.map(g=>[g.n,gc(g.id),x=>x.g===g.id]))}</section><section><h2>Hoàn thành theo ưu tiên</h2>${rows([1,2,3].map(p=>[PN[p],`var(--p${p})`,x=>x.pri===p]))}</section></div>`}};
+  return seg([['tuan','Tuần'],['thang','Tháng'],['nam','Năm']],S.per,'per')+`<div class="fig">${[[r.length?Math.round(dn/r.length*100)+'%':'–','Tỷ lệ hoàn thành'],[dn,'Đã xong'],[r.length-dn,'Chưa xong'],[lt,'Trong đó quá hạn']].map(([n,l],i)=>`<div><b class="${i===3&&n?'sun':''}">${n}</b><span>${l}</span></div>`).join('')}</div>${xem(r)}<h2 style="margin-top:28px">Số việc theo ${{tuan:'ngày',thang:'khoảng ngày',nam:'tháng'}[S.per]}</h2><p class="key">Phần đỏ là đã xong, phần xám là chưa xong.</p><div class="cols">${z.map(([n,q,e])=>`<div>${q||''}<i style="height:${(q-e)/mx*72}%"></i><i class="f" style="height:${e/mx*72}%"></i>${n}</div>`).join('')}</div><div class="two"><section><h2>Hoàn thành theo nhóm</h2>${rows(S.groups.map(g=>[g.n,gc(g.id),x=>x.g===g.id]))}</section><section><h2>Hoàn thành theo ưu tiên</h2>${rows([1,2,3].map(p=>[PN[p],`var(--p${p})`,x=>x.pri===p]))}</section></div>`}};
+function xem(r){const o={all:r,done:r.filter(x=>x.done),open:r.filter(x=>!x.done),late:r.filter(late)},a=sort([...o[S.st]]);if(S.st==='done')a.reverse();const n=S.more?a.length:10;
+ return`<h2 style="margin-bottom:10px">Xem lại công việc</h2>`+seg([['all','Tất cả '+o.all.length],['done','Đã xong '+o.done.length],['open','Chưa xong '+o.open.length],['late','Quá hạn '+o.late.length]],S.st,'st')+ul(a.slice(0,n),1,{all:'Chưa có việc nào trong thời gian này.',done:'Chưa có việc nào xong trong thời gian này.',open:'Không còn việc nào chưa xong.',late:'Không có việc nào quá hạn.'}[S.st])+(a.length>n?`<button class="btn" data-a="more">Xem tất cả ${a.length} việc</button>`:'')}
 function range(v){const c=S.cur;if(v==='tuan')return[monday(c),plus(monday(c),6)];if(v==='nam')return[c.slice(0,4)+'-01-01',c.slice(0,4)+'-12-31'];const d=D(c);return[c.slice(0,7)+'-01',K(new Date(d.getFullYear(),d.getMonth()+1,0))]}
 const eff=()=>S.view==='thongke'?S.per:S.view;
 function draw(){const sc=document.querySelector('.rem .list')?.scrollTop||0;const f=document.activeElement?.dataset,fa=f?.a,fv=f?.v,T=today(),d=D(S.cur),y=d.getFullYear(),mo=d.getMonth()+1,a=vis(),dd=a.filter(x=>x.date===S.cur);
@@ -228,7 +230,7 @@ let day=today();const beat=()=>{const n=today();if(n!==day){if(S.cur===day)S.cur
 function open(x){edit=x?.id||null;$('dt').textContent=x?'Sửa việc':'Thêm việc';$('f-group').innerHTML=S.groups.map(g=>`<option value="${esc(g.id)}">${esc(g.n)}</option>`).join('');
  $('f-name').value=x?.name||'';$('f-date').value=x?.date||S.cur;$('f-time').value=x?.time||'';$('f-pri').value=x?.pri||2;$('f-group').value=x?.g||S.groups[0].id;$('f-del').hidden=!x;$('dlg').showModal();if(!x)$('f-name').focus()}
 const gline=g=>`<div class="gline"><input id="g-${esc(g.id)}" data-g="${esc(g.id)}" value="${esc(g.n)}" required maxlength="30" aria-label="Tên nhóm"><button type="button" class="btn" data-a="gdel" aria-label="Xóa nhóm ${esc(g.n)}">Xóa</button></div>`;
-const A={view:v=>{S.view=v;try{localStorage.setItem('view',v)}catch{}},per:v=>S.per=v,rem:v=>S.rem=v,today:()=>S.cur=today(),day:v=>{S.cur=v;S.view='ngay'},pick:v=>{S.cur=v;if(!$('below')?.offsetParent)S.view='ngay'},month:v=>{S.cur=v;S.view='thang'},
+const A={view:v=>{if(v==='thongke'&&S.view!==v)S.cur=today();S.view=v;try{localStorage.setItem('view',v)}catch{}},per:v=>{S.per=v;S.more=false},st:v=>{S.st=v;S.more=false},more:()=>S.more=true,rem:v=>S.rem=v,today:()=>S.cur=today(),day:v=>{S.cur=v;S.view='ngay'},pick:v=>{S.cur=v;if(!$('below')?.offsetParent)S.view='ngay'},month:v=>{S.cur=v;S.view='thang'},
  go:v=>{const e=eff(),n=+v,d=D(S.cur);if(e==='ngay')S.cur=plus(S.cur,n);else if(e==='tuan')S.cur=plus(S.cur,7*n);else{const m=d.getMonth()+(e==='nam'?12:1)*n,l=new Date(d.getFullYear(),m+1,0).getDate();S.cur=K(new Date(d.getFullYear(),m,Math.min(d.getDate(),l)))}},
  grp:v=>{S.off=S.off.includes(v)?S.off.filter(x=>x!==v):[...S.off,v]},
  tick:v=>{const x=S.t.find(x=>x.id===v);if(!x)return;const d=!x.done,w=done=>save('tasks/'+v,r=>r.update({done}));w(d);toast(d?'Đã xong: '+x.name:'Chuyển lại thành chưa xong',()=>w(!d))},
@@ -247,7 +249,7 @@ $('gf').addEventListener('submit',e=>{e.preventDefault();if(!ok())return;const g
  if(n){let c=0;while(g.some(x=>x.c===c))c++;g.push({id:db.collection('settings').doc().id,n,c})}
  save('settings/groups',r=>r.set({list:g}));$('gdlg').close();draw()});
 const F=['f-name','f-date','f-time','f-pri','f-group'];
-const hot=window.claude?.hot;hot?.snapshot?.(()=>({ui:{cur:S.cur,view:S.view,off:S.off,rem:S.rem,per:S.per},form:$('dlg').open?{edit,v:F.map(i=>$(i).value)}:null}));
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({ui:{cur:S.cur,view:S.view,off:S.off,rem:S.rem,per:S.per,st:S.st},form:$('dlg').open?{edit,v:F.map(i=>$(i).value)}:null}));
 const boot=d=>{S={...fresh(),...(d?.ui||{})};if(!d?.ui)try{const v=localStorage.getItem('view');if(V[v])S.view=v}catch{}
  draw();stt();if(d?.form){open();edit=d.form.edit;$('dt').textContent=edit?'Sửa việc':'Thêm việc';$('f-del').hidden=!edit;F.forEach((i,n)=>$(i).value=d.form.v[n])}
  connect();setInterval(beat,15000);document.addEventListener('visibilitychange',()=>document.hidden||beat())};
