@@ -123,7 +123,7 @@ button{touch-action:manipulation}.sv{display:grid;gap:14px}.warn{color:var(--red
 <section id="inst" hidden><div class="wrap"><b>Cài app vào iPhone trước khi nhập việc</b><ol><li>Mở trang này bằng Safari, bấm nút Chia sẻ (ô vuông có mũi tên lên).</li><li>Chọn “Thêm vào MH chính”, rồi bấm Thêm.</li><li>Mở “Lịch việc” từ màn hình chính và nhập việc ở đó.</li></ol></div></section>
 <header><div class="wrap"><div class="ttl"><h1>Lịch việc</h1><span id="stt" role="status">Đang tải…</span></div><input id="q" type="search" placeholder="Tìm việc" aria-label="Tìm việc"><button class="btn" data-a="add">Thêm việc</button></div></header>
 <div class="wrap grid"><aside><section class="bloc" id="bloc"></section><section class="rem" id="rem"></section><section class="gr" id="gr"></section></aside><main id="main"></main></div>
-<p class="wrap note">Việc chỉ lưu trong điện thoại này, không gửi đi đâu. Xóa app là mất việc, nên hãy sao lưu đều. App chỉ nhắc khi đang mở. Phiên bản 3.<br><button class="btn" style="margin-top:12px" data-a="backup">Sao lưu và khôi phục</button></p>
+<p class="wrap note">Việc chỉ lưu trong điện thoại này, không gửi đi đâu. Xóa app là mất việc, nên hãy sao lưu đều. App chỉ nhắc khi đang mở. Phiên bản 4.<br><button class="btn" style="margin-top:12px" data-a="backup">Sao lưu và khôi phục</button></p>
 <dialog id="dlg" aria-labelledby="dt"><form id="tf"><h2 id="dt"></h2>
 <label>Tên việc<input id="f-name" required maxlength="120" autocomplete="off"></label>
 <label>Nội dung (có thể bỏ trống)<textarea id="f-note" rows="3" maxlength="3000" placeholder="Chi tiết việc cần làm, kết quả…"></textarea></label>
@@ -150,7 +150,7 @@ let S,edit=null,undo=null,tm;
 const DEF=[{id:'congty',n:'Công ty',c:0},{id:'canhan',n:'Cá nhân',c:1},{id:'giadinh',n:'Gia đình',c:2}];
 const fresh=()=>({t:[],groups:DEF,cur:today(),view:'thang',off:[],rem:'over',per:'thang',st:'all',more:false});
 const late=x=>{if(x.done)return false;const T=today(),n=new Date();return x.date<T||x.date===T&&x.time&&x.time<p2(n.getHours())+':'+p2(n.getMinutes())};
-const st=x=>x.done?['Đã xong','--mute']:late(x)?['Quá hạn','--p1']:x.date<=plus(today(),3)?['Sắp đến hạn','--p2']:['Cần làm','--mute'];
+const st=x=>x.done?['Đã xong','--mute']:late(x)?['Quá hạn','--p1']:x.date<=plus(today(),7)?['Sắp đến hạn','--p2']:['Cần làm','--mute'];
 const gc=g=>COL[(S.groups.find(x=>x.id===g)?.c||0)%COL.length],gn=g=>S.groups.find(x=>x.id===g)?.n||'';
 const vis=()=>S.t.filter(x=>!S.off.includes(x.g)),sort=a=>a.sort((x,y)=>x.done-y.done||x.date.localeCompare(y.date)||x.pri-y.pri||(x.time||'99').localeCompare(y.time||'99'));
 const li=(x,date)=>{const s=st(x);return`<li class="${x.done?'done':''}" style="--c:var(--p${x.pri});--g:${gc(x.g)}"><button class="ck" role="checkbox" aria-checked="${x.done}" aria-label="Đã xong: ${esc(x.name)}" data-a="tick" data-v="${esc(x.id)}"><i></i></button><button class="t" data-a="edit" data-v="${esc(x.id)}"><b>${esc(x.name)}</b>${x.note?`<i class="nt">${esc(x.note)}</i>`:''}<span>${date?`<span>${vn(x.date)}${x.date.slice(0,4)!==today().slice(0,4)?'/'+x.date.slice(0,4):''}</span>`:''}${x.time?`<span>${x.time}</span>`:''}<em style="color:var(${s[1]})">${s[0]}</em><em style="color:var(--c)">Ưu tiên ${PN[x.pri].toLowerCase()}</em><span style="display:block"><i class="dot"></i>${esc(gn(x.g))}</span></span></button></li>`};
@@ -175,8 +175,8 @@ function range(v){const c=S.cur;if(v==='tuan')return[monday(c),plus(monday(c),6)
 const eff=()=>S.view==='thongke'?S.per:S.view;
 function draw(){const sc=document.querySelector('.rem .list')?.scrollTop||0;const f=document.activeElement?.dataset,fa=f?.a,fv=f?.v,T=today(),d=D(S.cur),y=d.getFullYear(),mo=d.getMonth()+1,a=vis(),dd=a.filter(x=>x.date===S.cur);
  $('bloc').innerHTML=`<p class="m">Tháng ${mo} năm ${y}</p><div class="n ${cls(S.cur)}">${d.getDate()}</div><p class="w ${cls(S.cur)}">${WD[d.getDay()]}</p><p class="c">${dd.length?`Xong ${dd.filter(x=>x.done).length} trên ${dd.length} việc`:'Chưa có việc'}</p>`;
- const R={over:a.filter(late),now:a.filter(x=>x.date===T&&!x.done&&!late(x)),soon:a.filter(x=>!x.done&&x.date>T&&x.date<=plus(T,3))};
- $('rem').innerHTML='<h2>Nhắc việc</h2>'+seg([['over','Quá hạn '+R.over.length],['now','Hôm nay '+R.now.length],['soon','3 ngày tới '+R.soon.length]],S.rem,'rem')+ul(sort(R[S.rem]),S.rem!=='now',S.t.length?'Không có việc nào.':fr.t?'Chưa có việc nào. Bấm “Thêm việc” để bắt đầu.':'Đang tải việc của bạn…');
+ const R={over:a.filter(late),now:a.filter(x=>x.date===T&&!x.done&&!late(x)),soon:a.filter(x=>!x.done&&x.date>T&&x.date<=plus(T,7))};
+ $('rem').innerHTML='<h2>Nhắc việc</h2>'+seg([['over','Quá hạn '+R.over.length],['now','Hôm nay '+R.now.length],['soon','7 ngày tới '+R.soon.length]],S.rem,'rem')+ul(sort(R[S.rem]),S.rem!=='now',S.t.length?'Không có việc nào.':fr.t?'Chưa có việc nào. Bấm “Thêm việc” để bắt đầu.':'Đang tải việc của bạn…');
  $('gr').innerHTML=`<h2>Nhóm</h2><div>${S.groups.map(g=>`<button class="chip" style="--g:${gc(g.id)}" data-a="grp" data-v="${esc(g.id)}" aria-pressed="${!S.off.includes(g.id)}"><i class="dot"></i>${esc(g.n)}</button>`).join('')}<button class="chip" data-a="groups">Sửa nhóm</button></div>`;
  const q=$('q').value.trim().toLowerCase();
  if(q){const r=sort(a.filter(x=>(x.name+' '+x.note).toLowerCase().includes(q)));$('main').innerHTML=`<div class="bar"><h2>Tìm thấy ${r.length} việc</h2></div>`+ul(r.slice(0,60),1,'Không có việc nào khớp. Thử từ khác nhé.')+(r.length>60?'<p class="key">Đang hiện 60 việc đầu.</p>':'')}
